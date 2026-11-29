@@ -60,6 +60,28 @@ export const metadata: Metadata = {
   },
 };
 
+// Tells search engines and AI assistants who the business is.
+const ORG_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  name: "Cellexa Labs",
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon.png`,
+  image: `${SITE_URL}/og.png`,
+  description:
+    "UAE supplier of research peptides in pre-filled pens, vials and nasal sprays, third-party tested to a minimum 99% purity. For laboratory research use only.",
+  areaServed: { "@type": "Country", name: "United Arab Emirates" },
+  currenciesAccepted: "AED",
+  paymentAccepted: "Bank transfer, Cash on delivery",
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+971502098721",
+    contactType: "sales",
+    areaServed: "AE",
+    availableLanguage: ["English"],
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -71,6 +93,10 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: FLAGS }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body className="flex min-h-full flex-col antialiased">
         <a className="skip-link" href="#main">
