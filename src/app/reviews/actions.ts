@@ -104,6 +104,7 @@ async function requireOwner() {
 
 function refreshPublicPages(productId?: string) {
   revalidatePath("/");
+  revalidatePath("/reviews");
   if (productId) revalidatePath(`/shop/${productId}`);
 }
 

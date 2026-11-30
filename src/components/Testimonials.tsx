@@ -14,25 +14,30 @@ function Stars({ n }: { n: number }) {
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 
-/** Approved customer reviews, plus the form to leave one. Server component; React escapes all review text. */
-export default async function Testimonials() {
-  const reviews = (await getPublished()).slice(0, 12);
+/**
+ * Approved customer reviews, plus the form to leave one. Server component; React escapes all review text.
+ * On the homepage it shows the latest 12 and links to /reviews; with `fullPage` it is the /reviews page itself.
+ */
+export default async function Testimonials({ fullPage = false }: { fullPage?: boolean }) {
+  const all = await getPublished();
+  const reviews = fullPage ? all : all.slice(0, 12);
+  const Title = fullPage ? "h1" : "h2";
   const products = PRODUCTS.map((p) => ({
     id: p.id,
     label: `${p.name} (${p.form === "vial" ? "vial" : p.form === "spray" ? "nasal spray" : "pen"})`,
   })).sort((a, b) => a.label.localeCompare(b.label));
-  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  const avg = all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0;
 
   return (
     <section id="reviews" className="mx-auto max-w-[1440px] overflow-x-clip px-4 py-24 sm:px-10 xl:px-16" aria-labelledby="reviews-title">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 id="reviews-title" className="display-xl text-[clamp(2.4rem,6.5vw,6rem)] text-plum-deep" data-split="lines">
+        <Title id="reviews-title" className="display-xl text-[clamp(2.4rem,6.5vw,6rem)] text-plum-deep" data-split="lines">
           From our clients
-        </h2>
-        {reviews.length > 0 && (
+        </Title>
+        {all.length > 0 && (
           <p className="font-data text-sm text-ink-soft">
-            <span className="text-plum-deep">{avg.toFixed(1)} / 5</span> from {reviews.length} review
-            {reviews.length > 1 ? "s" : ""}
+            <span className="text-plum-deep">{avg.toFixed(1)} / 5</span> from {all.length} review
+            {all.length > 1 ? "s" : ""}
           </p>
         )}
       </div>
@@ -66,7 +71,15 @@ export default async function Testimonials() {
         </p>
       )}
 
-      <div className="review-form mt-14">
+      {!fullPage && all.length > reviews.length && (
+        <p className="mt-10">
+          <Link href="/reviews" className="text-sm font-semibold text-plum underline underline-offset-4 hover:text-rosegold-deep">
+            Read all {all.length} reviews
+          </Link>
+        </p>
+      )}
+
+      <div id="leave-a-review" className="review-form mt-14 scroll-mt-24">
         <h3 className="font-display text-2xl font-semibold text-plum-deep sm:text-3xl">Leave a review</h3>
         <div className="mt-6 max-w-2xl">
           <ReviewForm products={products} />
