@@ -95,6 +95,14 @@ const CAP = {
   slate: "var(--color-cap-peach)",     // Wellness
 } as const;
 
+/** Bacteriostatic water: sold on its own and offered as an add-on with every vial. */
+export const BAC_WATER_ID = "bac-water";
+
+/** Supplies (BAC water) don't count toward the multi-buy item discounts or free delivery. */
+export function countsTowardDeals(productId: string): boolean {
+  return productId !== BAC_WATER_ID;
+}
+
 export const PRODUCTS: Product[] = [
   // ========================= INJECTION PENS =========================
   {
@@ -841,6 +849,22 @@ export const PRODUCTS: Product[] = [
     variants: [{ label: "10 mg", mg: 10, price: 550, image: "/products/pt-141-vial-10mg.png" }],
     molecular: { sequence: "Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-OH", formula: "C50H68N14O10", weight: "1025.2 g/mol", cas: "189691-06-3" },
     purity: "99%+",
+  },
+  // ===== Supplies =====
+  {
+    id: BAC_WATER_ID,
+    name: "Bacteriostatic Water",
+    subtitle: "Sterile diluent, 10 mL vial",
+    form: "vial",
+    focus: [],
+    cap: "var(--color-cap-lavender)",
+    summary: "Sterile water with 0.9% benzyl alcohol",
+    category: "supplies",
+    mechanism:
+      "Bacteriostatic water, 10 mL multi-dose vial, for laboratory research use. Sterile water containing 0.9% benzyl alcohol, used as a diluent to reconstitute lyophilised peptides.",
+    variants: [{ label: "10 mL", mg: 0, price: 75 }],
+    molecular: {},
+    purity: "Sterile",
   },
   // ===== Nasal sprays =====
   {

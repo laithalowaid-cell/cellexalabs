@@ -58,6 +58,8 @@ function buildFeed(): string {
     // products). To advertise both, remove this guard.
     if (product.form !== "vial") continue;
     if (FEED_EXCLUDED_IDS.has(product.id)) continue;
+    // Supplies (BAC water) have no product photo, which the feed requires.
+    if (product.category === "supplies") continue;
 
     const formLabel = "Vial";
 

@@ -7,7 +7,7 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import { formatPrice, PRODUCTS } from "./products";
+import { countsTowardDeals, formatPrice, PRODUCTS } from "./products";
 import { WHATSAPP_NUMBER } from "./constants";
 import type { CheckoutDetails } from "./checkout";
 import { cartTotals, type CartTotals } from "./promos";
@@ -121,7 +121,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0);
   const subtotal = cart.reduce((s, l) => s + l.unitPrice * l.qty, 0);
-  const totals = cartTotals(subtotal, cartCount);
+  const dealCount = cart.reduce((n, l) => n + (countsTowardDeals(l.productId) ? l.qty : 0), 0);
+  const totals = cartTotals(subtotal, dealCount);
 
   return (
     <StoreContext.Provider
@@ -159,7 +160,7 @@ export function buildWhatsAppOrder(
   details?: CheckoutDetails
 ): string {
   const subtotal = cart.reduce((s, l) => s + l.unitPrice * l.qty, 0);
-  const qty = cart.reduce((n, l) => n + l.qty, 0);
+  const qty = cart.reduce((n, l) => n + (countsTowardDeals(l.productId) ? l.qty : 0), 0);
   const t = cartTotals(subtotal, qty);
   const lines: string[] = [
     "Hi Cellexa Labs! I'd like to place the following order:",

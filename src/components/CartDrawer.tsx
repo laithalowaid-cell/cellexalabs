@@ -11,12 +11,20 @@ import {
 } from "@/lib/checkout";
 import { CloseIcon, MinusIcon, PlusIcon, CartIcon, WhatsAppIcon } from "./icons";
 import { VialThumb } from "./VialThumb";
+import { BAC_WATER_ID, getProduct } from "@/lib/products";
 import CheckoutForm from "./CheckoutForm";
 
 const DETAILS_KEY = "cl_checkout_details";
 
 export default function CartDrawer() {
-  const { cartOpen, setCartOpen, cart, fmt, subtotal, totals, setQty, removeFromCart } = useStore();
+  const { cartOpen, setCartOpen, cart, fmt, subtotal, totals, setQty, removeFromCart, addToCart } = useStore();
+
+  // Upsell: a peptide vial in the cart but no bacteriostatic water yet.
+  const bac = getProduct(BAC_WATER_ID);
+  const showBacUpsell =
+    !!bac &&
+    cart.some((l) => l.form === "vial" && l.productId !== BAC_WATER_ID) &&
+    !cart.some((l) => l.productId === BAC_WATER_ID);
 
   const [step, setStep] = useState<"cart" | "details">("cart");
   // Restore previously entered details so a repeat order isn't retyped. Read
@@ -198,6 +206,31 @@ export default function CartDrawer() {
                 </li>
               ))}
             </ul>
+            {showBacUpsell && bac && (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-rosegold-deep/50 bg-blush/60 px-4 py-3">
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-ink">Need bacteriostatic water?</p>
+                  <p className="text-[0.72rem] text-ink-soft">
+                    {bac.variants[0].label} vial for reconstituting your vials · {fmt(bac.variants[0].price)}
+                  </p>
+                </div>
+                <button
+                  onClick={() =>
+                    addToCart({
+                      productId: bac.id,
+                      name: bac.name,
+                      variantLabel: bac.variants[0].label,
+                      unitPrice: bac.variants[0].price,
+                      cap: bac.cap,
+                      form: bac.form,
+                    })
+                  }
+                  className="flex shrink-0 items-center gap-1 rounded-full bg-plum-deep px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+                >
+                  <PlusIcon width={14} height={14} /> Add
+                </button>
+              </div>
+            )}
           </div>
         )}
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
-import { Product } from "@/lib/products";
+import { BAC_WATER_ID, getProduct, Product } from "@/lib/products";
 import { cutout, cutoutSize } from "@/lib/pens";
 import { useStore } from "@/lib/store";
 import { usePage } from "@/engine/next";
@@ -25,6 +25,8 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<Tab>("profile");
   const [added, setAdded] = useState(false);
+  // Upsell: offer bacteriostatic water with every peptide vial.
+  const [withBac, setWithBac] = useState(false);
 
   const scene = useRef<HTMLElement>(null);
   const penRef = useRef<HTMLDivElement>(null);
@@ -32,11 +34,14 @@ export default function ProductDetail({ product }: { product: Product }) {
 
   const isPen = product.form === "pen";
   const isSpray = product.form === "spray";
+  const isSupply = product.category === "supplies";
+  const bac = !isSupply && product.form === "vial" ? getProduct(BAC_WATER_ID) : undefined;
+  const bacVariant = bac?.variants[0];
   const formName = isPen ? "pre-filled pen" : isSpray ? "nasal spray" : "vial";
   const rawImage = variant.image ?? product.images?.[0];
   const clean = cutout(rawImage);
   const shown = clean ?? rawImage;
-  const lineTotal = variant.price * qty;
+  const lineTotal = (variant.price + (withBac && bacVariant ? bacVariant.price : 0)) * qty;
 
   // Scene motion: intro, scroll drift, pointer light and the pen hovering.
   usePage(({ intro }) => {
@@ -92,14 +97,24 @@ export default function ProductDetail({ product }: { product: Product }) {
     };
   }
 
+  function addBac() {
+    if (!withBac || !bac || !bacVariant) return;
+    addToCart(
+      { productId: bac.id, name: bac.name, variantLabel: bacVariant.label, unitPrice: bacVariant.price, cap: bac.cap, form: bac.form },
+      qty,
+    );
+  }
+
   function handleAdd() {
     addToCart(line(), qty);
+    addBac();
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   }
 
   function buyNow() {
     addToCart(line(), qty);
+    addBac();
     setCartOpen(true);
   }
 
@@ -167,7 +182,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         {/* Buy panel */}
         <div data-buy className="pdp-buy">
           <p className="font-data text-[0.7rem] uppercase tracking-[0.16em] text-rosegold-deep">
-            {isPen ? "Pre-filled pen · 240 clicks" : isSpray ? "Nasal spray" : "Lyophilised vial"} · {product.category}
+            {isPen ? "Pre-filled pen · 240 clicks" : isSpray ? "Nasal spray" : isSupply ? "Sterile diluent" : "Lyophilised vial"} · {product.category}
           </p>
           <h1 id="pdp-title" className="font-display mt-2 text-[2.1rem] font-semibold leading-[1.02] text-plum-deep sm:text-5xl">
             {product.name}
@@ -175,7 +190,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           {product.subtitle && <p className="mt-1 text-[0.95rem] text-ink-soft">{product.subtitle}</p>}
 
           <fieldset className="mt-6">
-            <legend className="font-data text-[0.7rem] uppercase tracking-[0.16em] text-ink-soft">Dose</legend>
+            <legend className="font-data text-[0.7rem] uppercase tracking-[0.16em] text-ink-soft">{isSupply ? "Size" : "Dose"}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {product.variants.map((v) => {
                 const on = variant.label === v.label;
@@ -225,6 +240,22 @@ export default function ProductDetail({ product }: { product: Product }) {
             </div>
           </div>
 
+          {bac && bacVariant && (
+            <label className={`mt-5 flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${withBac ? "border-rosegold-deep bg-blush" : "border-line bg-white hover:border-rosegold-deep"}`}>
+              <input
+                type="checkbox"
+                checked={withBac}
+                onChange={(e) => setWithBac(e.target.checked)}
+                className="h-4 w-4 shrink-0 accent-[var(--color-rosegold-deep)]"
+              />
+              <span className="flex-1 text-sm leading-snug text-ink">
+                <span className="block font-semibold">Add {bac.name} ({bacVariant.label})</span>
+                <span className="block text-[0.78rem] text-ink-soft">Sterile diluent for reconstituting this vial{qty > 1 ? `, ×${qty}` : ""}</span>
+              </span>
+              <span className="font-data shrink-0 text-sm font-semibold text-plum-deep">+{fmt(bacVariant.price)}</span>
+            </label>
+          )}
+
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             <button type="button" onClick={handleAdd} className={`btn-primary ${added ? "!bg-instock" : ""}`}>
               {added ? (
@@ -251,12 +282,15 @@ export default function ProductDetail({ product }: { product: Product }) {
           <div data-reveal="up">
             <p className="text-lg leading-relaxed text-ink sm:text-xl">{product.mechanism}</p>
             <ul className="mt-6 space-y-2.5 text-[0.95rem] text-ink">
-              {[
-                product.summary,
-                `≥ ${product.purity} purity (HPLC)`,
-                ...(isSpray ? [] : [STORAGE_LABEL]),
-                isPen ? "Pre-filled injection pen" : isSpray ? "Ready-to-use nasal spray" : "Lyophilised powder, single sealed vial",
-              ].map((b) => (
+              {(isSupply
+                ? [product.summary, "10 mL sterile multi-dose vial", "Store at room temperature, protect from light"]
+                : [
+                    product.summary,
+                    `≥ ${product.purity} purity (HPLC)`,
+                    ...(isSpray ? [] : [STORAGE_LABEL]),
+                    isPen ? "Pre-filled injection pen" : isSpray ? "Ready-to-use nasal spray" : "Lyophilised powder, single sealed vial",
+                  ]
+              ).map((b) => (
                 <li key={b} className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rosegold-deep" />
                   <span>{b}</span>
@@ -268,19 +302,29 @@ export default function ProductDetail({ product }: { product: Product }) {
               For laboratory research use only. Not for human consumption, therapeutic use, diagnostic application, or
               veterinary use.
             </p>
-            <Link href={`/coa/${product.id}`} className="btn-ghost mt-6">
-              <FlaskIcon width={16} height={16} />
-              Certificate of Analysis (COA)
-            </Link>
+            {!isSupply && (
+              <Link href={`/coa/${product.id}`} className="btn-ghost mt-6">
+                <FlaskIcon width={16} height={16} />
+                Certificate of Analysis (COA)
+              </Link>
+            )}
           </div>
 
           <dl className="pdp-facts" data-reveal="up" data-delay="0.1">
-            {[
-              ["Dose", variant.label],
-              ["Purity", product.purity],
-              ["Format", isPen ? "Pen, 2.4 mL, 240 clicks" : isSpray ? "Nasal spray" : "Sealed vial"],
-              ["Price", fmt(variant.price)],
-            ].map(([k, v]) => (
+            {(isSupply
+              ? [
+                  ["Volume", variant.label],
+                  ["Preservative", "0.9% benzyl alcohol"],
+                  ["Format", "Multi-dose vial"],
+                  ["Price", fmt(variant.price)],
+                ]
+              : [
+                  ["Dose", variant.label],
+                  ["Purity", product.purity],
+                  ["Format", isPen ? "Pen, 2.4 mL, 240 clicks" : isSpray ? "Nasal spray" : "Sealed vial"],
+                  ["Price", fmt(variant.price)],
+                ]
+            ).map(([k, v]) => (
               <div key={k}>
                 <dt className="font-data text-[0.7rem] uppercase tracking-[0.16em] text-ink-soft">{k}</dt>
                 <dd className="font-display mt-1 text-2xl font-semibold text-plum-deep sm:text-3xl">{v}</dd>
@@ -289,7 +333,8 @@ export default function ProductDetail({ product }: { product: Product }) {
           </dl>
         </div>
 
-        {/* ===== Tabs ===== */}
+        {/* ===== Tabs (not shown for supplies like BAC water) ===== */}
+        {!isSupply && (
         <div className="mt-20">
           <div className="flex gap-1 overflow-x-auto border-b border-line" role="tablist" aria-label="Product information">
             {(
@@ -388,6 +433,8 @@ export default function ProductDetail({ product }: { product: Product }) {
             )}
           </div>
         </div>
+
+        )}
 
         {/* ===== Research-Use-Only disclaimer (persistent, shown on every product) ===== */}
         <div className="mt-8 border-t border-line pt-8">
