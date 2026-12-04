@@ -1,16 +1,23 @@
 // Transparent cut-outs of the product photos, so pens and vials can float over the mountain.
 // Pens: every /products/*.png that is not a vial has a cut-out at /pens/<same file>.
-// Vials: only the four listed below have clean cut-outs; others fall back to the original photo.
+// Vials: every vial listed below has a cut-out at /vials/<same name>.webp (scripts/cutout-vial.py).
+// A new vial photo falls back to the original until its cut-out is added here.
 // Sprays: every *-spray-* image has a cut-out at /sprays/<same name>.webp.
 import type { Product } from "./products";
 import SIZES from "./cutout-sizes.json";
 
 const VIAL_CUTOUTS = new Set([
+  "bac-water-vial-10ml",
+  "cjc-ipamorelin-vial-20mg",
   "ghk-cu-vial-100mg",
+  "glow-vial-70mg",
+  "klow-vial-80mg",
   "mots-c-vial-40mg",
   "pt-141-vial-10mg",
-  "retatrutide-vial-60mg",
   "retatrutide-vial-30mg",
+  "retatrutide-vial-60mg",
+  "tesamorelin-vial-20mg",
+  "wolverine-vial-20mg",
 ]);
 
 /** The see-through version of a product photo, or undefined if there isn't one. */

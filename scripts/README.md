@@ -20,3 +20,25 @@ python3 scripts/cutout-pen.py public/products/<pen>.png /tmp/<pen>.png
 ```
 Save the result as `public/pens/<pen>.webp` (max 1200 px wide) and add its size to
 `src/lib/cutout-sizes.json`.
+The outline is rebuilt as a clean, straight-sided pen with rounded ends, so the cap end and
+the dial never pick up notches or bits of the background.
+
+## Vial cut-outs (`public/vials/`)
+```bash
+python3 scripts/cutout-vial.py public/products/<vial>.png /tmp/<vial>.png
+```
+Rebuilds a clean, symmetric vial outline (no floor shadow, rounded base) and enlarges small
+photos to 1000 px tall. Save as `public/vials/<vial>.webp`, add its size to
+`src/lib/cutout-sizes.json` and its name to `VIAL_CUTOUTS` in `src/lib/pens.ts`.
+
+`scripts/bac-water-label.py` made `public/products/bac-water-vial-10ml.png` by relabelling
+the Retatrutide 30 mg vial photo.
+
+## Nasal sprays (`public/sprays/`)
+Amber glass bottles rendered in 3D with Blender (`pip install bpy`).
+```bash
+rsvg-convert -h 700 public/logo/cellexa-logo.svg -o /tmp/spray-logo.png
+python3 scripts/spray/label.py SELANK "10 MG" /tmp/selank-label.png
+python3 scripts/spray/render.py /tmp/selank-label.png /tmp/selank.png 96 1400
+```
+Crop to the bottle, resize to 1000 px tall and save as `public/sprays/<name>-spray-10mg.webp`.

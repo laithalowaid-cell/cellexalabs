@@ -57,19 +57,21 @@ top, bot = med(top, 4), med(bot, 4)
 span = c1 - c0
 core = slice(c0 + int(span * 0.06), c1 - int(span * 0.09))
 mt, mb = np.nanmedian(top[core]), np.nanmedian(bot[core])
-# body: perfectly straight edges; ends: may only move inward (rounded corners, narrower dial)
-top = np.where(np.isnan(top), np.nan, np.maximum(top, mt)); bot = np.where(np.isnan(bot), np.nan, np.minimum(bot, mb))
-xs_all = np.arange(len(top))
-inner = (xs_all >= core.start) & (xs_all < core.stop)
-top[inner & ~np.isnan(top)] = mt; bot[inner & ~np.isnan(bot)] = mb
-# sub-pixel mask: 1 inside, soft 1px edge, shrunk half a pixel so no background survives
-yy = np.arange(h)[:, None]
-T = np.nan_to_num(top, nan=1e9)[None, :] + 0.6
-B = np.nan_to_num(bot, nan=-1e9)[None, :] - 0.6
-alpha = np.clip(np.minimum(yy - T + 1, B - yy + 1), 0, 1)
-# horizontal ends: soften the first and last columns
-xs = np.arange(w)[None, :]
-alpha *= np.clip(np.minimum(xs - c0 - 0.5, c1 - xs - 0.5), 0, 1)
+ph = mb - mt
+# ends: last columns that are still (nearly) full pen height, so a small end button or
+# stray background beyond the dial never widens the outline
+full = np.where(~np.isnan(top) & (bot - top >= ph * 0.9))[0]
+c0, c1 = max(c0, full[0]), min(c1, full[-1])
+# clean outline: a straight-sided pen with rounded ends (both the cap end and the dial)
+r = ph * 0.11
+yy = np.arange(h)[:, None].astype(float)
+xs = np.arange(w)[None, :].astype(float)
+L0, R0, T0, B0 = c0 + 0.6, c1 - 0.6, mt + 0.6, mb - 0.6
+# signed distance to a rounded rectangle (negative inside)
+qx = np.abs(xs - (L0 + R0) / 2) - ((R0 - L0) / 2 - r)
+qy = np.abs(yy - (T0 + B0) / 2) - ((B0 - T0) / 2 - r)
+dist = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+alpha = np.clip(0.5 - dist, 0, 1)
 a = (alpha * 255).astype(np.uint8)
 out = im.convert("RGBA"); out.putalpha(Image.fromarray(a))
 out = out.crop(Image.fromarray(a).getbbox())

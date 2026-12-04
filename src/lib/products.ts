@@ -862,7 +862,7 @@ export const PRODUCTS: Product[] = [
     category: "supplies",
     mechanism:
       "Bacteriostatic water, 10 mL multi-dose vial, for laboratory research use. Sterile water containing 0.9% benzyl alcohol, used as a diluent to reconstitute lyophilised peptides.",
-    variants: [{ label: "10 mL", mg: 0, price: 75 }],
+    variants: [{ label: "10 mL", mg: 0, price: 75, image: "/products/bac-water-vial-10ml.png" }],
     molecular: {},
     purity: "Sterile",
   },
