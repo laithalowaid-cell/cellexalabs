@@ -42,6 +42,7 @@ export default function Footer() {
             <li><Link href="/calculator" className="inline-block py-1.5 text-sm text-ink-soft hover:text-plum">Dosing Calculator</Link></li>
             <li><Link href="/reviews" className="inline-block py-1.5 text-sm text-ink-soft hover:text-plum">Customer Reviews</Link></li>
             <li><Link href="/about" className="inline-block py-1.5 text-sm text-ink-soft hover:text-plum">About &amp; Research Use</Link></li>
+            <li><Link href="/bulk" className="inline-block py-1.5 text-sm text-ink-soft hover:text-plum">Bulk Orders</Link></li>
             <li><Link href="/affiliates" className="inline-block py-1.5 text-sm text-ink-soft hover:text-plum">Affiliate Program</Link></li>
           </ul>
         </div>

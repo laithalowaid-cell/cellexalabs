@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", priority: 1 },
     { path: "/shop", priority: 0.9 },
     { path: "/bundles", priority: 0.85 },
+    { path: "/bulk", priority: 0.8 },
     { path: "/calculator", priority: 0.7 },
     { path: "/reviews", priority: 0.6 },
     { path: "/about", priority: 0.5 },

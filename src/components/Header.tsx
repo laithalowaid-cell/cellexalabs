@@ -84,6 +84,9 @@ export default function Header() {
           <Link href="/reviews" aria-current={current("/reviews")} className="nav-link link-glide mx-3 py-1 text-sm font-medium text-ink transition-colors hover:text-rosegold-deep">
             Reviews
           </Link>
+          <Link href="/bulk" aria-current={current("/bulk")} className="nav-link link-glide mx-3 py-1 text-sm font-medium text-ink transition-colors hover:text-rosegold-deep">
+            Bulk Orders
+          </Link>
           <Link href="/affiliates" aria-current={current("/affiliates")} className="nav-link link-glide mx-3 py-1 text-sm font-medium text-ink transition-colors hover:text-rosegold-deep">
             Affiliates
           </Link>
@@ -133,6 +136,9 @@ export default function Header() {
           </Link>
           <Link href="/reviews" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-blush">
             Customer Reviews
+          </Link>
+          <Link href="/bulk" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-blush">
+            Bulk Orders
           </Link>
           <Link href="/affiliates" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-blush">
             Affiliate Program

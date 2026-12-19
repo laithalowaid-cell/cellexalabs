@@ -8,6 +8,8 @@ export const FREE_DELIVERY_THRESHOLD = 1000; // AED
 
 /** Highest tier whose `minQty` is met wins; tiers are checked top-down. */
 export const DISCOUNT_TIERS: { minQty: number; percent: number; label: string }[] = [
+  { minQty: 10, percent: 20, label: "10+ items — 20% off" },
+  { minQty: 5, percent: 15, label: "5+ items — 15% off" },
   { minQty: 3, percent: 10, label: "3+ items — 10% off" },
   { minQty: 2, percent: 5, label: "2 items — 5% off" },
 ];
